@@ -22,11 +22,11 @@ const (
 	attributeName      = "md.host.group"
 )
 
+// "trace.agent" and "trace.host.group" are single keys containing dots, not nested paths.
 type agentConfig struct {
-	Agent struct {
-		// "trace.host.group" is a single key containing dots, not a nested path.
+	TraceAgent struct {
 		TraceHostGroup *string `json:"trace.host.group"`
-	} `json:"agent"`
+	} `json:"trace.agent"`
 }
 
 // Load reads the host group from config/agent.json in the directory of the running executable.
@@ -44,7 +44,7 @@ func agentConfigPath(exe string) string {
 	return filepath.Join(filepath.Dir(exe), agentConfigRelPath)
 }
 
-// Read returns the agent."trace.host.group" value of the Motadata agent configuration at path.
+// Read returns the "trace.agent"."trace.host.group" value of the Motadata agent configuration at path.
 // It returns an empty string when the file can't be read or parsed, or when the key is
 // missing or not a string.
 func Read(path string) string {
@@ -60,13 +60,13 @@ func Read(path string) string {
 		return ""
 	}
 
-	if cfg.Agent.TraceHostGroup == nil {
-		slog.Warn("agent configuration has no agent.trace.host.group, using empty host group", "path", path)
+	if cfg.TraceAgent.TraceHostGroup == nil {
+		slog.Warn(`agent configuration has no "trace.agent"."trace.host.group", using empty host group`, "path", path)
 		return ""
 	}
 
-	slog.Info("trace host group loaded", "path", path, attributeName, *cfg.Agent.TraceHostGroup)
-	return *cfg.Agent.TraceHostGroup
+	slog.Info("trace host group loaded", "path", path, attributeName, *cfg.TraceAgent.TraceHostGroup)
+	return *cfg.TraceAgent.TraceHostGroup
 }
 
 // WithResourceAttribute adds the host group to the resource attributes of every exported trace.

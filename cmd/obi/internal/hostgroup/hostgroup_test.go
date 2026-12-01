@@ -35,7 +35,9 @@ func TestRead(t *testing.T) {
 				"agent": {
 					"system.log.level": 2,
 					"agent.id": "",
-					"trace.agent.status": "yes",
+					"trace.agent.status": "yes"
+				},
+				"trace.agent": {
 					"trace.host.group": "shiven"
 				},
 				"log.agent": {"system.log.level": 2}
@@ -44,27 +46,37 @@ func TestRead(t *testing.T) {
 		},
 		{
 			name:     "empty value",
-			contents: `{"agent": {"trace.host.group": ""}}`,
+			contents: `{"trace.agent": {"trace.host.group": ""}}`,
 			want:     "",
 		},
 		{
 			name:     "missing key",
+			contents: `{"trace.agent": {"agent.id": "abc"}}`,
+			want:     "",
+		},
+		{
+			name:     "missing trace.agent section",
 			contents: `{"agent": {"agent.id": "abc"}}`,
 			want:     "",
 		},
 		{
-			name:     "key outside agent section",
-			contents: `{"log.agent": {"trace.host.group": "other"}}`,
+			name:     "key in agent section is ignored",
+			contents: `{"agent": {"trace.host.group": "other"}}`,
 			want:     "",
 		},
 		{
 			name:     "non-string value",
-			contents: `{"agent": {"trace.host.group": 5}}`,
+			contents: `{"trace.agent": {"trace.host.group": 5}}`,
 			want:     "",
 		},
 		{
 			name:     "invalid json",
-			contents: `{"agent": `,
+			contents: `{"trace.agent": `,
+			want:     "",
+		},
+		{
+			name:     "empty file",
+			contents: ``,
 			want:     "",
 		},
 	}
